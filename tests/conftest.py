@@ -14,6 +14,12 @@ class DummyAdapter:
         return list(DummyAdapter.records)
 
 
+# Register at import time so the dummy adapter is available to every test that
+# dispatches via the registry (e.g. test_integration runs `autofixbug fetch`
+# without calling make_project first). Idempotent — make_project re-registers.
+register(DummyAdapter())
+
+
 def make_project(tmp_path) -> tuple[Path, Config]:
     (tmp_path / ".autofixbug").mkdir()
     (tmp_path / ".autofixbug" / "config.yml").write_text(
