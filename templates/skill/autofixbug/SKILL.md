@@ -30,6 +30,8 @@ LLM step, and the only thing that advances `meta.yml` status.
    changed and WHY) → push → `gh pr create --body "Closes <source_ref>"` → record the
    PR url in `meta.yml` `fixed_pr`, set `status: fixed`. Switch back to the base branch
    so the tree is clean for the next bug.
+   - If push or `gh pr create` fails: do NOT mark fixed. Set `meta.yml` `status: skipped`, `skip_reason: pr_create_failed` (this is a non-verify failure — do NOT increment `attempts`). Report the local branch name so it can be opened manually with `gh pr create`. Move on to the next bug.
+   - Branch-name conflict (`autofixbug/<id>` already exists): append a suffix (`-2`, then `-3`, …).
 9. Pick the next bug from a DIFFERENT file/area than any open PR (avoid branch
    conflicts). Loop until `run.pr_cap_per_run` PRs opened (default 3) or `next` is empty.
 10. Report: PRs opened (with links), skipped (bucketed by skip_reason), deferred, and
