@@ -47,3 +47,12 @@ def test_missing_config_raises(tmp_path):
     import pytest
     with pytest.raises(FileNotFoundError):
         load_config(tmp_path)
+
+def test_null_sections_dont_crash(tmp_path):
+    d = tmp_path / ".autofixbug"; d.mkdir()
+    (d / "config.yml").write_text("project: null\nfetch: null\n")
+    cfg = load_config(tmp_path)
+    # `project: null` falls back to defaults; `fetch: null` -> no sources
+    assert cfg.project_name == "project"
+    assert cfg.language == "any"
+    assert cfg.sources == []

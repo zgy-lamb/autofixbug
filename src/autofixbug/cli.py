@@ -19,7 +19,7 @@ def _cmd_fetch(args) -> int:
           f"preserved={summary['preserved']} errors={len(summary['errors'])}")
     for e in summary["errors"]:
         print(f"  ! {e}")
-    return 1 if summary["errors"] else 0
+    return 1 if summary["all_failed"] else 0
 
 
 def _cmd_triage(args) -> int:

@@ -27,13 +27,15 @@ def fetch_bugs(root: Path, config: Config, source_filter: str | None = None,
     run_gh = run_gh or _default_run_gh
     bugs_dir = root / "bugs"
     bugs_dir.mkdir(parents=True, exist_ok=True)
-    summary = {"new": 0, "refreshed": 0, "preserved": 0, "errors": []}
+    summary = {"new": 0, "refreshed": 0, "preserved": 0, "errors": [], "all_failed": 0}
+    attempted = 0
 
     for src in config.sources:
         if source_filter and src.get("name") != source_filter:
             continue
         if not src.get("enabled", True):
             continue
+        attempted += 1  # this source is enabled + not filtered — counts as attempted
         adapter = resolve_adapter(src.get("adapter", ""))
         if adapter is None:
             summary["errors"].append(f"unknown adapter: {src.get('adapter')}")
@@ -62,4 +64,5 @@ def fetch_bugs(root: Path, config: Config, source_filter: str | None = None,
                 stamped = replace(rec, fetched_at=_now(), status=Status.OPEN, attempts=0)
                 write_bug(bug_dir, stamped)
                 summary["new"] += 1
+    summary["all_failed"] = attempted > 0 and len(summary["errors"]) >= attempted
     return summary

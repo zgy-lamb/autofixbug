@@ -32,3 +32,19 @@ def test_triage_prints_report(tmp_path, capsys):
               rec(id="ZZ-1", severity="high", area="backend"))
     assert main(["triage", "--project", str(root)]) == 0
     assert "ZZ-1" in capsys.readouterr().out
+
+def test_fetch_exit_1_only_when_all_sources_fail(tmp_path, monkeypatch):
+    root, _ = make_project(tmp_path)  # one `dummy` source
+    original_fetch = DummyAdapter.fetch
+
+    # All enabled sources fail -> exit 1 (CI must skip commit step)
+    def boom(self, ctx):
+        raise RuntimeError("gh down")
+    monkeypatch.setattr(DummyAdapter, "fetch", boom)
+    DummyAdapter.records = []
+    assert main(["fetch", "--project", str(root)]) == 1
+
+    # Restore + succeed on the same single source -> exit 0 (partial/success)
+    monkeypatch.setattr(DummyAdapter, "fetch", original_fetch)
+    DummyAdapter.records = [rec(id="ZZ-1")]
+    assert main(["fetch", "--project", str(root)]) == 0

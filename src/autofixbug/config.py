@@ -13,7 +13,7 @@ class Config:
     root: Path
 
     def _project(self) -> dict:
-        return self.raw.get("project", {})
+        return self.raw.get("project", {}) or {}
 
     @property
     def project_name(self) -> str:
@@ -33,7 +33,7 @@ class Config:
 
     @property
     def sources(self) -> list[dict]:
-        return self.raw.get("fetch", {}).get("sources", []) or []
+        return (self.raw.get("fetch") or {}).get("sources", []) or []
 
     def _verify(self) -> dict:
         return self.raw.get("verify", {}) or {}

@@ -32,3 +32,11 @@ def test_report_marks_frontend_as_not_fixable():
     text = triage_report(bugs, _cfg())
     assert "GH-1" in text and "GH-2" in text
     assert "frontend" in text.lower()
+
+def test_report_orders_by_rank():
+    # `low` bug is given a lexicographically-smaller id so the OLD id-sort
+    # would have put it first; the shared rank key must put `critical` first.
+    bugs = [bug("AAA-low", severity="low"), bug("ZZZ-critical", severity="critical")]
+    text = triage_report(bugs, _cfg())
+    ids = [line.split("\t", 1)[0] for line in text.splitlines()[1:]]
+    assert ids[0] == "ZZZ-critical" and ids[1] == "AAA-low"
