@@ -1,0 +1,22 @@
+name: autofixbug-fetch
+on:
+  schedule: [{cron: "0 3 * * 1"}]
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install "autofixbug @ git+https://github.com/CHANGE_ME/autofixbug.git@main"
+      - run: autofixbug fetch --project .
+      - run: autofixbug triage --project .
+      - name: commit refreshed bugs
+        run: |
+          git config user.name autofixbug-bot
+          git config user.email bot@autofixbug
+          git add bugs
+          git commit -m "autofixbug: scheduled fetch" && git push || true

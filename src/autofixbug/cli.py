@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .config import load_config
 from .fetch import fetch_bugs
+from .init_project import scaffold
 from .io import iter_bug_dirs, read_bug
 from .next import pick_next
 from .triage import triage_report
@@ -49,11 +50,18 @@ def _cmd_verify(args) -> int:
     return 0 if ok else 1
 
 
+def _cmd_init(args) -> int:
+    scaffold(Path(args.project))
+    print("init: scaffolded .autofixbug/ + skill + CI + bugs/")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="autofixbug")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name, fn in (("fetch", _cmd_fetch), ("triage", _cmd_triage),
-                     ("next", _cmd_next), ("verify", _cmd_verify)):
+                     ("next", _cmd_next), ("verify", _cmd_verify),
+                     ("init", _cmd_init)):
         sp = sub.add_parser(name)
         sp.add_argument("--project", default=".")
         sp.set_defaults(fn=fn)
