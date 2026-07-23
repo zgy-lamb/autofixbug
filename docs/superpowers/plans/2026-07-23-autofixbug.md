@@ -96,7 +96,8 @@ autofixbug.cli:    main(argv=None) -> int
 ## Task 1: Repo skeleton + packaging
 
 **Files:**
-- Create: `pyproject.toml`, `.gitignore`, `README.md`, `src/autofixbug/__init__.py`, `src/autofixbug/cli.py`, `tests/__init__.py`, `tests/test_smoke.py`
+- Create: `pyproject.toml`, `.gitignore`, `README.md`, `src/autofixbug/__init__.py`, `src/autofixbug/cli.py`, `tests/test_smoke.py`
+- **Do NOT create `tests/__init__.py`.** Later tasks (7/11/13) import helpers via `from conftest import ...`, which requires `tests/` to be a rootdir on `sys.path` (pytest prepend import mode) — i.e. NOT a package. Making `tests/` a package breaks those imports.
 
 **Interfaces:**
 - Produces: `autofixbug.cli.main(argv=None) -> int` (`--help` only, for this task); a console script `autofixbug`.
@@ -188,7 +189,7 @@ contains no LLM. See `docs/superpowers/specs/2026-07-23-autofixbug-design.md` fo
 the design and this plan for the build.
 ```
 
-`tests/__init__.py`: (empty file)
+`tests/__init__.py`: **do not create** (see Files note above).
 
 - [ ] **Step 4: Install + run test to verify it passes**
 
