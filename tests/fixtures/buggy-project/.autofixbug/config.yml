@@ -1,0 +1,7 @@
+project: {name: buggy, language: python, build_cmd: 'pip install -e .', test_cmd: 'pytest -q'}
+fetch:
+  sources:
+    - { name: github, adapter: github_issues, enabled: true, labels: [bug] }
+verify: { adapter: build_test, require_repro_test: false }
+run: { pr_cap_per_run: 3, verify_retries: 2 }
+triage: { severity_order: [critical, high, medium, low], frontend_keywords: [ui, click, button] }

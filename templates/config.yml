@@ -1,0 +1,17 @@
+project:
+  name: CHANGE_ME
+  language: any
+  build_cmd: ''
+  test_cmd: ''
+fetch:
+  sources:
+    - { name: github, adapter: github_issues, enabled: true, labels: [bug, autofix] }
+verify:
+  adapter: build_test
+  require_repro_test: false
+run:
+  pr_cap_per_run: 3
+  verify_retries: 2
+triage:
+  severity_order: [critical, high, medium, low]
+  frontend_keywords: [ui, click, button, layout, render, css, visual, responsive]
